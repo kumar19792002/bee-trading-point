@@ -1,0 +1,12 @@
+Bee Trading Point includes, in lib/, a third-party library:
+
+TradingView Lightweight Charts(TM)
+Copyright (c) 2025 TradingView, Inc. https://www.tradingview.com/
+Licensed under the Apache License 2.0, see lib/LICENSE.
+
+The dark neutral colors come from the REA website theme, Copyright (c) 2026 morluto, MIT License.
+
+This app is not affiliated with TradingView or histdata.com.
+
+The price files in data/ were converted from free downloads at https://www.histdata.com/
+They belong to their owners. histdata.com gives no warranty for them.

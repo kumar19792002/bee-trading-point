@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g fill="#cfe6f2" stroke="#8fb3c6" stroke-width="1.5"><ellipse cx="24" cy="19" rx="9" ry="14" transform="rotate(-28 24 19)"/><ellipse cx="41" cy="18" rx="9" ry="14" transform="rotate(18 41 18)"/></g>
+  <path d="M7 40l-5 2 5 2z" fill="#f5b82e"/>
+  <clipPath id="b"><ellipse cx="31" cy="41" rx="24" ry="15.5"/></clipPath>
+  <g clip-path="url(#b)"><path fill="#f5b82e" d="M0 20h64v44H0z"/><path fill="#1b1608" d="M14 20h7v44h-7zM28 20h7v44h-7zM43 20h22v44H43z"/></g>
+  <circle cx="50" cy="38" r="2.2" fill="#fff"/>
+  <path d="M50 28q2-8 8-9M54 30q4-5 8-5" fill="none" stroke="#f5b82e" stroke-width="2" stroke-linecap="round"/>
+</svg>

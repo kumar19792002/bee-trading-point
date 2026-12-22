@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bee Trading Point</title>
+<link rel="icon" href="bee.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <span id="brand"><img src="bee.svg" alt="" width="26" height="26">Bee Trading Point</span>
+  <span class="sym">XAU/USD</span>
+  <div id="tfs" class="group" role="group" aria-label="Timeframe"></div>
+  <button id="btnInd" title="Indicators: EMA, pivots, session boxes (I)">Indicators</button>
+  <span class="grow"></span>
+  <button id="btnUndo" title="Undo the last drawing or order change (Cmd/Ctrl+Z)">Undo</button>
+  <button id="btnPos" title="Open positions and account (P)">Positions</button>
+  <button id="btnLog" title="Finished trades and results (T)">Trade log</button>
+  <button id="btnMore" title="Account, chart look, backup (,)">Settings</button>
+  <button id="btnHelp" title="Keyboard shortcuts (?)">?</button>
+</header>
+<main>
+  <nav id="tools" aria-label="Drawing tools"></nav>
+  <section id="stage">
+    <div id="chart"></div>
+    <div id="legend"></div>
+    <div id="order">
+      <button id="btnSell" title="Sell at the current replay price (Shift+S)"><small>SELL</small><b id="pxSell"></b></button>
+      <div id="lotbox"><button id="lotDown" title="Smaller size" aria-label="Smaller size">&minus;</button><input id="lots" inputmode="decimal" title="Size in lots" aria-label="Size in lots"><button id="lotUp" title="Larger size" aria-label="Larger size">+</button></div>
+      <button id="btnBuy" title="Buy at the current replay price (Shift+B)"><small>BUY</small><b id="pxBuy"></b></button>
+    </div>
+    <div id="hint" hidden></div>
+    <div id="props" hidden></div>
+    <div id="toasts" aria-live="polite"></div>
+  </section>
+</main>
+<div id="replay">
+  <button id="btnCut" title="Click a candle to start the replay there (S)">Select start</button>
+  <button id="btnGo" title="Go to a date and time (G)">Go to date</button>
+  <span class="sep"></span>
+  <button id="btnBack" class="ic" title="Back one candle (Left arrow)" aria-label="Back one candle"><svg viewBox="0 0 20 20"><path d="M14 4L7 10l7 6zM5 4v12"/></svg></button>
+  <button id="btnPlay" class="main" title="Play or pause (Space)">Play</button>
+  <button id="btnStep" class="ic" title="Forward one candle (Right arrow)" aria-label="Forward one candle"><svg viewBox="0 0 20 20"><path d="M6 4l7 6-7 6zM15 4v12"/></svg></button>
+  <span class="sep"></span>
+  <label id="paceBox" title="Replay speed: 0 is one candle a second (- and +)">Speed <input id="pace" type="range" min="-5" max="5" step="1" list="paces"><output id="paceOut"></output></label>
+  <datalist id="paces"></datalist>
+  <button id="btnLive" title="Live: real market speed, with the candle forming as you watch (L)">Live</button>
+  <span class="sep"></span>
+  <span id="clock" title="Replay date and time"></span>
+  <span id="warn"></span>
+  <span class="grow"></span>
+  <select id="zone" title="Time zone for the whole app" aria-label="Time zone"></select>
+  <button id="btnHour" title="Switch between 12-hour and 24-hour time"></button>
+  <button id="btnView" title="Scroll to the newest candle (Alt+R)">To newest</button>
+</div>
+<section id="panel" hidden>
+  <div id="account"></div>
+  <div id="posView" class="view">
+    <table><thead><tr><th>Side</th><th>Lots</th><th>Entry</th><th>Price</th><th>SL</th><th>TP</th><th>Risk</th><th>Reward</th><th>P&amp;L</th><th></th></tr></thead><tbody id="posRows"></tbody></table>
+    <p id="posNone"></p>
+  </div>
+  <div id="logView" class="view">
+    <div id="summary"></div>
+    <div id="logbar"><span id="logcount"></span><span class="grow"></span><button id="btnCsv" title="Save the trade log as a CSV file">Export CSV</button></div>
+    <table><thead><tr><th id="dateHead">Date</th><th>Session</th><th>Side</th><th>Lots</th><th>Entry</th><th>SL</th><th>TP</th><th>Exit</th><th>Result</th><th>P&amp;L</th><th>Notes</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+</section>
+<div id="menu" role="menu" hidden></div>
+<dialog id="dlg"></dialog>
+<div id="fatal" hidden></div>
+<script src="lib/lightweight-charts.standalone.production.js"></script>
+<script src="js/core.js"></script>
+<script src="js/store.js"></script>
+<script src="js/overlay.js"></script>
+<script src="data/index.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
