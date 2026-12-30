@@ -1,26 +1,34 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e11">
+<meta name="description" content="Practice trading gold on real past prices, one candle at a time. Free, no account.">
 <title>Bee Trading Point</title>
 <link rel="icon" href="bee.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2.0">
 </head>
 <body>
 <header id="top">
-  <span id="brand"><img src="bee.svg" alt="" width="26" height="26">Bee Trading Point</span>
+  <span id="brand" title="Bee Trading Point"><img src="bee.svg" alt="" width="24" height="24"><span>Bee Trading Point</span></span>
   <span class="sym">XAU/USD</span>
   <div id="tfs" class="group" role="group" aria-label="Timeframe"></div>
-  <button id="btnInd" title="Indicators: EMA, pivots, session boxes (I)">Indicators</button>
+  <span class="sep"></span>
+  <button id="btnDraw" class="ic" title="Show or hide the drawing tools" aria-label="Drawing tools"><svg viewBox="0 0 20 20"><path d="M4 16l1-4 9-9 3 3-9 9zM12 5l3 3"/></svg></button>
+  <button id="btnInd" class="wide" title="Indicators: EMA, pivots, session boxes (I)">Indicators</button>
+  <button id="btnUndo" class="ic" title="Undo (Cmd/Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 20 20"><path d="M7 5L3 9l4 4M3 9h9a4 4 0 0 1 0 8H9"/></svg></button>
+  <button id="btnRedo" class="ic" title="Redo (Cmd/Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 20 20"><path d="M13 5l4 4-4 4M17 9H8a4 4 0 0 0 0 8h3"/></svg></button>
   <span class="grow"></span>
-  <button id="btnUndo" title="Undo the last drawing or order change (Cmd/Ctrl+Z)">Undo</button>
-  <button id="btnPos" title="Open positions and account (P)">Positions</button>
-  <button id="btnLog" title="Finished trades and results (T)">Trade log</button>
-  <button id="btnMore" title="Account, chart look, backup (,)">Settings</button>
-  <button id="btnHelp" title="Keyboard shortcuts (?)">?</button>
+  <button id="btnStats" class="wide" title="Performance: P&amp;L, win rate, drawdown and equity curve (Shift+D)">Performance</button>
+  <button id="btnTicket" class="wide" title="Order ticket: market, limit and stop orders with stop loss and take profit (O)">Trade</button>
+  <button id="btnTheme" class="ic desk" title="Light or dark theme" aria-label="Switch between light and dark"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path class="fill" d="M10 3a7 7 0 0 0 0 14z"/></svg></button>
+  <button id="btnFull" class="ic desk" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>
+  <button id="btnMore" class="ic desk" title="Settings: account, chart look, backup, reset (,)" aria-label="Settings"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3"/><path d="M10 2v3M10 15v3M2 10h3M15 10h3M4.3 4.3l2.1 2.1M13.6 13.6l2.1 2.1M4.3 15.7l2.1-2.1M13.6 6.4l2.1-2.1"/></svg></button>
+  <button id="btnHelp" class="ic desk" title="Shortcuts and how fills work (?)" aria-label="Help">?</button>
+  <button id="btnMenu" class="ic phone" title="More" aria-label="More"><svg viewBox="0 0 20 20"><circle class="fill" cx="4" cy="10" r="1.6"/><circle class="fill" cx="10" cy="10" r="1.6"/><circle class="fill" cx="16" cy="10" r="1.6"/></svg></button>
 </header>
-<main>
+<main id="main">
   <nav id="tools" aria-label="Drawing tools"></nav>
   <section id="stage">
     <div id="chart"></div>
@@ -29,51 +37,89 @@
       <button id="btnSell" title="Sell at the current replay price (Shift+S)"><small>SELL</small><b id="pxSell"></b></button>
       <div id="lotbox"><button id="lotDown" title="Smaller size" aria-label="Smaller size">&minus;</button><input id="lots" inputmode="decimal" title="Size in lots" aria-label="Size in lots"><button id="lotUp" title="Larger size" aria-label="Larger size">+</button></div>
       <button id="btnBuy" title="Buy at the current replay price (Shift+B)"><small>BUY</small><b id="pxBuy"></b></button>
+      <button id="btnTk" class="ic" title="Order ticket: limit, stop, stop loss, take profit (O)" aria-label="Order ticket"><svg viewBox="0 0 20 20"><path d="M5 3h10v14H5zM8 7h4M8 10h4M8 13h2"/></svg></button>
     </div>
+    <button id="btnAuto" class="on" title="Auto-fit the price scale (A). Drag the price axis to set it yourself." aria-label="Auto price scale">AUTO</button>
     <div id="hint" hidden></div>
     <div id="props" hidden></div>
     <div id="toasts" aria-live="polite"></div>
   </section>
+  <aside id="ticket" hidden aria-label="Order ticket">
+    <div id="tkGrip" class="vgrip" title="Drag to resize"></div>
+    <div class="tkhead"><b>Order ticket</b><span class="grow"></span><button id="tkClose" class="ic" title="Close the ticket (O)" aria-label="Close the ticket"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+    <div id="tkAcct"></div>
+    <div class="tkside" role="group" aria-label="Side">
+      <button id="tkSell" class="sell"><small>Sell</small><b></b></button>
+      <button id="tkBuy" class="buy"><small>Buy</small><b></b></button>
+    </div>
+    <div class="seg" id="tkType" role="group" aria-label="Order type">
+      <button data-type="market">Market</button><button data-type="limit">Limit</button><button data-type="stop">Stop</button>
+    </div>
+    <label class="tkrow" id="tkPriceRow">Price<input id="tkPrice" type="number" step="0.01" inputmode="decimal"></label>
+    <div class="tkrow">Lots<div class="stepper"><button id="tkLotDown" aria-label="Smaller size">&minus;</button><input id="tkLots" inputmode="decimal" aria-label="Size in lots"><button id="tkLotUp" aria-label="Larger size">+</button></div></div>
+    <label class="tkrow">Stop loss<span class="pair"><input id="tkSl" type="number" step="0.1" min="0.1" inputmode="decimal" placeholder="auto" aria-label="Stop loss, dollars away from the entry"><i id="tkSlPx"></i></span></label>
+    <label class="tkrow">Take profit<span class="pair"><input id="tkTp" type="number" step="0.1" min="0.1" inputmode="decimal" placeholder="auto" aria-label="Take profit, dollars away from the entry"><i id="tkTpPx"></i></span></label>
+    <div class="tkrow"><span class="dim">Target</span><div class="seg chips" id="tkRR" role="group" aria-label="Target as a multiple of the stop"><button data-rr="1">1R</button><button data-rr="2">2R</button><button data-rr="3">3R</button></div></div>
+    <p class="tknote">In dollars from the entry. Left blank, the stop is 1.5 times the recent candle range and the target 2R.</p>
+    <div id="tkInfo"></div>
+    <div class="tkfoot"><p id="tkErr" class="tkerr" hidden></p><button id="tkPlace" class="place"></button></div>
+  </aside>
 </main>
 <div id="replay">
-  <button id="btnCut" title="Click a candle to start the replay there (S)">Select start</button>
-  <button id="btnGo" title="Go to a date and time (G)">Go to date</button>
+  <button id="btnCut" class="wide" title="Click a candle to start the replay there (S)">Select start</button>
+  <button id="btnRandom" class="wide" title="Start at a random date. Future candles stay hidden (Shift+R)">Random</button>
+  <button id="btnGo" class="wide" title="Go to a date and time (G)">Go to date</button>
+  <button id="btnRestart" class="ic" title="Back to where this replay started (R)" aria-label="Restart the replay"><svg viewBox="0 0 20 20"><path d="M4 4v5h5M4.6 9a6 6 0 1 1 1.6 5.6"/></svg></button>
   <span class="sep"></span>
-  <button id="btnBack" class="ic" title="Back one candle (Left arrow)" aria-label="Back one candle"><svg viewBox="0 0 20 20"><path d="M14 4L7 10l7 6zM5 4v12"/></svg></button>
+  <button id="btnBack" class="ic" title="Back one candle (Left arrow)" aria-label="Back one candle"><svg viewBox="0 0 20 20"><path class="fill" d="M14 4L7 10l7 6zM5 4v12"/></svg></button>
   <button id="btnPlay" class="main" title="Play or pause (Space)">Play</button>
-  <button id="btnStep" class="ic" title="Forward one candle (Right arrow)" aria-label="Forward one candle"><svg viewBox="0 0 20 20"><path d="M6 4l7 6-7 6zM15 4v12"/></svg></button>
+  <button id="btnStep" class="ic" title="Forward one candle (Right arrow)" aria-label="Forward one candle"><svg viewBox="0 0 20 20"><path class="fill" d="M6 4l7 6-7 6zM15 4v12"/></svg></button>
   <span class="sep"></span>
-  <label id="paceBox" title="Replay speed: 0 is one candle a second (- and +)">Speed <input id="pace" type="range" min="-5" max="5" step="1" list="paces"><output id="paceOut"></output></label>
+  <label id="paceBox" title="Replay speed: 0 is one candle a second (- and +)"><span>Speed</span> <input id="pace" type="range" min="-5" max="5" step="1" list="paces"><output id="paceOut"></output></label>
   <datalist id="paces"></datalist>
   <button id="btnLive" title="Live: real market speed, with the candle forming as you watch (L)">Live</button>
   <span class="sep"></span>
   <span id="clock" title="Replay date and time"></span>
   <span id="warn"></span>
   <span class="grow"></span>
-  <select id="zone" title="Time zone for the whole app" aria-label="Time zone"></select>
-  <button id="btnHour" title="Switch between 12-hour and 24-hour time"></button>
-  <button id="btnView" title="Scroll to the newest candle (Alt+R)">To newest</button>
+  <select id="zone" class="wide" title="Time zone for the whole app" aria-label="Time zone"></select>
+  <button id="btnHour" class="wide" title="Switch between 12-hour and 24-hour time"></button>
+  <button id="btnView" class="wide" title="Scroll to the newest candle (Alt+R)">To newest</button>
 </div>
-<section id="panel" hidden>
-  <div id="account"></div>
-  <div id="posView" class="view">
-    <table><thead><tr><th>Side</th><th>Lots</th><th>Entry</th><th>Price</th><th>SL</th><th>TP</th><th>Risk</th><th>Reward</th><th>P&amp;L</th><th></th></tr></thead><tbody id="posRows"></tbody></table>
-    <p id="posNone"></p>
+<section id="panel">
+  <div id="grip" class="hgrip" title="Drag to resize"></div>
+  <div id="tabs" role="tablist">
+    <button id="btnPos" role="tab" title="Open positions (P)">Positions</button>
+    <button id="btnOrd" role="tab" title="Orders waiting to fill">Orders</button>
+    <button id="btnLog" role="tab" title="Finished trades and results (T)">History</button>
+    <span id="account"></span>
+    <span class="grow"></span>
+    <button id="btnCloseAll" title="Close every open position at the current price" hidden>Close all</button>
+    <button id="btnCsv" title="Save the trade history as a CSV file" hidden>Export CSV</button>
+    <button id="btnFold" class="ic" title="Show or hide this panel" aria-label="Show or hide the panel"><svg viewBox="0 0 20 20"><path d="M5 8l5 5 5-5"/></svg></button>
   </div>
-  <div id="logView" class="view">
-    <div id="summary"></div>
-    <div id="logbar"><span id="logcount"></span><span class="grow"></span><button id="btnCsv" title="Save the trade log as a CSV file">Export CSV</button></div>
-    <table><thead><tr><th id="dateHead">Date</th><th>Session</th><th>Side</th><th>Lots</th><th>Entry</th><th>SL</th><th>TP</th><th>Exit</th><th>Result</th><th>P&amp;L</th><th>Notes</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  <div id="panelBody">
+    <div id="posView" class="view">
+      <table><thead><tr><th>Side</th><th>Lots</th><th>Entry</th><th>Price</th><th>SL</th><th>TP</th><th>Risk</th><th>Reward</th><th>P&amp;L</th><th></th></tr></thead><tbody id="posRows"></tbody></table>
+      <p id="posNone" class="none"></p>
+    </div>
+    <div id="logView" class="view">
+      <div id="summary"></div>
+      <p id="logcount" class="none"></p>
+      <table><thead><tr><th id="dateHead">Date</th><th>Session</th><th>Side</th><th>Lots</th><th>Entry</th><th>SL</th><th>TP</th><th>Exit</th><th>Result</th><th>P&amp;L</th><th>Notes</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    </div>
   </div>
 </section>
+<div id="sheetBack" hidden></div>
 <div id="menu" role="menu" hidden></div>
+<div id="tip" role="tooltip" hidden></div>
 <dialog id="dlg"></dialog>
 <div id="fatal" hidden></div>
 <script src="lib/lightweight-charts.standalone.production.js"></script>
-<script src="js/core.js"></script>
-<script src="js/store.js"></script>
-<script src="js/overlay.js"></script>
+<script src="js/core.js?v=2.0"></script>
+<script src="js/store.js?v=2.0"></script>
+<script src="js/overlay.js?v=2.0"></script>
 <script src="data/index.js"></script>
-<script src="js/app.js"></script>
+<script src="js/app.js?v=2.0"></script>
 </body>
 </html>

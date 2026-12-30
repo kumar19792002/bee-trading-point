@@ -189,6 +189,36 @@
     return { all, by: Object.values(by) };
   }
 
+  /* Everything the performance page shows, from the trade log in the order the trades closed.
+     start: the starting balance. Nothing here is estimated: every number comes from logged trades. */
+  function stats(trades, start) {
+    const z = { n: 0, wins: 0, losses: 0, flat: 0, net: 0, gw: 0, gl: 0, totalR: 0, rr: 0, rrN: 0, maxDD: 0, maxDDPct: 0, best: null, worst: null, winRun: 0, lossRun: 0, curve: [start] };
+    let eq = start, peak = start, run = 0;
+    const side = () => ({ n: 0, wins: 0, pnl: 0, r: 0 }), long = side(), short = side();
+    for (const t of trades) {
+      const p = pnl(t), x = t.dir > 0 ? long : short;
+      z.n++; z.net += p; z.totalR += t.r; x.n++; x.pnl += p; x.r += t.r;
+      if (p > 0) { z.wins++; z.gw += p; x.wins++; run = run > 0 ? run + 1 : 1; }
+      else if (p < 0) { z.losses++; z.gl -= p; run = run < 0 ? run - 1 : -1; }
+      else { z.flat++; run = 0; }
+      z.winRun = Math.max(z.winRun, run); z.lossRun = Math.max(z.lossRun, -run);
+      if (!z.best || p > pnl(z.best)) z.best = t;
+      if (!z.worst || p < pnl(z.worst)) z.worst = t;
+      const risk = t.dir * (t.entry - t.sl), reward = t.dir * (t.tp - t.entry); // as planned when the trade opened
+      if (risk > 0) { z.rr += reward / risk; z.rrN++; }
+      eq += p; z.curve.push(eq);
+      if (eq > peak) peak = eq;
+      z.maxDD = Math.max(z.maxDD, peak - eq);
+      if (peak > 0) z.maxDDPct = Math.max(z.maxDDPct, (peak - eq) / peak * 100);
+    }
+    z.winRate = z.n ? z.wins / z.n * 100 : 0;
+    z.pf = z.gl ? z.gw / z.gl : z.gw > 0 ? Infinity : 0;
+    z.avgWin = z.wins ? z.gw / z.wins : 0; z.avgLoss = z.losses ? z.gl / z.losses : 0;
+    z.avgR = z.n ? z.totalR / z.n : 0; z.avgRR = z.rrN ? z.rr / z.rrN : 0;
+    z.netPct = start ? z.net / start * 100 : 0; z.end = eq; z.long = long; z.short = short;
+    return z;
+  }
+
   const pad = n => String(n).padStart(2, '0');
   function fmt(t, sep) {
     const d = new Date(t * 6e4);
@@ -208,5 +238,5 @@
       .map(r => r.map(q).join(',')).join('\r\n');
   }
 
-  root.Core = { DAY, decode, lb, dayKey, dayStart, bucket, appendAgg, periods, pivotLevels, sessionSpan, sessionAt, walk, path, zoneClock, pnl, summary, fmt, csv, toLocal: t => t };
+  root.Core = { DAY, decode, lb, dayKey, dayStart, bucket, appendAgg, periods, pivotLevels, sessionSpan, sessionAt, walk, path, zoneClock, pnl, summary, stats, fmt, csv, toLocal: t => t };
 })(typeof window === 'undefined' ? globalThis : window);

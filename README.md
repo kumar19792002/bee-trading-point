@@ -9,7 +9,7 @@ Practice trading gold (XAU/USD) on past prices, one candle at a time. It runs in
 **[Download Bee Trading Point](https://github.com/kumar19792002/bee-trading-point/archive/refs/heads/main.zip)** (about 31 MB, gold prices from March 2009 to 13 November 2026 included)
 
 1. Unzip it.
-2. Double-click `index.html`. Chrome, Brave and Edge are the best choices.
+2. Double-click `index.html`. Chrome, Brave, Edge and Safari work, on a computer, tablet or phone.
 
 Keep all the files together in one folder.
 
@@ -22,18 +22,21 @@ Keep all the files together in one folder.
 ## What it does
 
 - Replay from any date with future candles hidden: step forward, step back, 11 speeds, or real-time Live mode
-- 1m, 5m, 15m, 30m, 1H, 4H and 1D candles, all built from the 1-minute data
+- Start at a random date, pick a candle, or go to a date, and restart the replay with one click
+- 1m, 5m, 15m, 30m, 1H, 4H and 1D candles, all built from the 1-minute data. Your drawings and place stay when you switch
 - EMA, traditional pivot points, and Asia, London and New York session boxes
-- One-click Buy and Sell, limit and stop orders, and draggable stop and target with $ risk and R:R
-- A trade log that fills itself, with results by session and CSV export
-- Lines, rays, rectangles, text, and long and short position tools
+- One-click Buy and Sell, plus an order ticket for market, limit and stop orders with stop loss, take profit and risk shown in dollars and R:R
+- Drag stop and target lines on the chart with a mouse or a finger; close or cancel from the chart or the positions panel
+- A history that fills itself, with results by session and CSV export
+- A performance page: net P&L, win rate, profit factor, max drawdown, average R:R, equity curve, and results by session and side
+- Lines, rays, trend lines, rectangles, Fibonacci retracements, text, and long and short position tools, with undo and redo
+- Dark and light themes, full screen, resizable panels and keyboard shortcuts
+- Works on phones and tablets in both orientations: pinch to zoom, long-press for the order menu
 - New York, UTC, London or local time
-
-Press `?` in the app for shortcuts.
 
 ## Good to know
 
-- Your drawings, trades and settings stay in your own browser. Use Settings > Save backup to keep a copy.
+- Your drawings, trades and settings stay in your own browser. Use Settings > Save backup to keep a copy. Settings also has Reset account and Erase everything.
 - Live mode invents the movement inside each minute, because the data has only one open, high, low and close per minute.
 - The source files are missing many hours between 20 February and 28 July 2023.
 - Spread and commission are not included. If one minute touches both your stop and your target, it counts as a stop.
